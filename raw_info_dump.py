@@ -2,10 +2,6 @@
 Uses yfinance to request ticker information and store it in a SQLite database.
 accepts a .csv of ticker symbols and stores the raw info.
 """
-
-
-
-
 import sqlite3 
 import json
 import yfinance as yf
@@ -96,17 +92,40 @@ def csv_to_dataframe(csv_file: str) -> pd.DataFrame:
     """
     return pd.read_csv(csv_file, header=0)
 
-def dump_csv(data):
+def dump_csv(csv_file):
     #accepts a .csv of ticker symbols and stores the raw info.
+    data = csv_to_dataframe(csv_file)
     for ticker in data['Ticker']:
         save_ticker_info(ticker)
         print(f"Saved info for ticker: {ticker}")
 
-#dump_csv(csv_to_dataframe("csvFile.csv"))
+def batch_dump(csv_file, range_start, range_end):
+    #accepts a .csv of ticker symbols and stores the raw info.
+    data = csv_to_dataframe(csv_file)
+    for ticker in data['Ticker'][range_start:range_end]:
+        save_ticker_info(ticker)
+        print(f"Saved info for ticker: {ticker}")
 
 def read_dump(csv_file):
     #accepts a .csv of ticker symbols and stores the raw info.
     data = csv_to_dataframe(csv_file)
     for ticker in data['Ticker']:
         print(get_ticker_info(ticker))
-read_dump("csvFile.csv")
+    return None
+
+def next(csv_file):
+    increment = 100
+    counter = 0
+    user = "y"
+    while user == "y":
+        user = input("y to continue or n to stop: ")
+        if user == "y":
+            batch_dump(csv_file, counter, counter + increment)
+            counter += increment
+        else:
+            print("Stopping execution.")
+            break
+    
+next("nyse-listed.csv")
+#batch_dump("nyse-listed.csv", 0, 10)
+#read_dump("csvFile.csv")
