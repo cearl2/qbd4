@@ -109,9 +109,10 @@ def batch_dump(csv_file, range_start, range_end):
 def read_dump(csv_file):
     #accepts a .csv of ticker symbols and stores the raw info.
     data = csv_to_dataframe(csv_file)
+    df = pd.DataFrame()
     for ticker in data['Ticker']:
-        print(get_ticker_info(ticker))
-    return None
+        df = pd.concat([df, get_ticker_info(ticker)])
+    return df
 
 def next(csv_file):
     increment = 100
@@ -126,6 +127,6 @@ def next(csv_file):
             print("Stopping execution.")
             break
     
-next("nyse-listed.csv")
+#next("nyse-listed.csv")
 #batch_dump("nyse-listed.csv", 0, 10)
-#read_dump("csvFile.csv")
+#a = read_dump("nyse-listed.csv")
