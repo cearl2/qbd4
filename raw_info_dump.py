@@ -115,7 +115,7 @@ def read_dump(csv_file):
     return df
 
 def next(csv_file):
-    increment = 100
+    increment = 500
     counter = 0
     user = "y"
     while user == "y":
@@ -126,8 +126,13 @@ def next(csv_file):
         else:
             print("Stopping execution.")
             break
-    
-#next("nyse-listed.csv")
+
+
+next("nasdaq-listed-symbols.csv")
 #batch_dump("nyse-listed.csv", 0, 10)
 #a = read_dump("nyse-listed.csv")
+
+#data = csv_to_dataframe("nasdaq-listed-symbols.csv")
+#print(data['Ticker'])
+
 
