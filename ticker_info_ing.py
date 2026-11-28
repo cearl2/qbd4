@@ -101,7 +101,7 @@ def csv_to_dataframe(csv_file: str = "nyse.csv") -> pd.DataFrame:
 
 
 def add_tickers_from_csv(
-    csv_file: str = "nyse-listed.csv",
+    csv_file: str = "nasdaq-listed-symbols.csv",
     db_path: str = "stock_data.db",
 ) -> int:
     """Add every nonblank ticker in the CSV and return the number processed."""
