@@ -9,7 +9,7 @@ from yfinance.exceptions import YFRateLimitError
 import pandas as pd
 from datetime import datetime, timezone
 
-conn = sqlite3.connect("test.db")
+conn = sqlite3.connect("stock_data.db")
 conn.execute("""
 CREATE TABLE IF NOT EXISTS ticker_info_raw (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -126,8 +126,8 @@ def next(csv_file):
         else:
             print("Stopping execution.")
             break
-
-#next("test.csv")
-#a = read_dump("test.csv") 
+    
+#next("nyse-listed.csv")
 #batch_dump("nyse-listed.csv", 0, 10)
+#a = read_dump("nyse-listed.csv")
 
