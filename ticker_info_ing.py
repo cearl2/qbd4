@@ -4,10 +4,8 @@ Ingest raw ticker information from ticker_info_raw into the tickers table.
 
 import json
 import sqlite3
-from typing import Any
+import pandas as pd
 
-
-TickerValues = tuple[str, str | None, str | None, str | None, str | None, str | None]
 
 
 def connect_database(db_path: str = "stock_data.db") -> sqlite3.Connection:
@@ -15,7 +13,6 @@ def connect_database(db_path: str = "stock_data.db") -> sqlite3.Connection:
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
-
 
 def create_tickers_table(conn: sqlite3.Connection) -> None:
     """Create the ticker master table if it does not exist."""
@@ -33,84 +30,95 @@ def create_tickers_table(conn: sqlite3.Connection) -> None:
         """
     )
 
-
-def get_raw_ticker_rows(conn: sqlite3.Connection) -> list[tuple[str, str]]:
-    """Read raw ticker records in chronological order."""
-    return conn.execute(
-        """
-        SELECT ticker, raw_data
+def query_ticker_info(ticker: str, db_path: str = "stock_data.db") -> pd.DataFrame:
+    """Return the latest selected company details for a ticker as a DataFrame."""
+    query = """
+        SELECT
+            json_extract(raw_data, '$.symbol') AS symbol,
+            json_extract(raw_data, '$.longName') AS longName,
+            json_extract(raw_data, '$.fullExchangeName') AS fullExchangeName,
+            json_extract(raw_data, '$.currency') AS currency,
+            json_extract(raw_data, '$.sector') AS sector,
+            json_extract(raw_data, '$.industry') AS industry
         FROM ticker_info_raw
-        ORDER BY timestamp ASC, id ASC
-        """
-    ).fetchall()
+        WHERE ticker = ?
+        ORDER BY timestamp DESC
+        LIMIT 1
+    """
 
-
-def parse_ticker_info(ticker: str, raw_data: str) -> TickerValues | None:
-    """Parse raw JSON and extract fields for one ticker."""
-    try:
-        info: Any = json.loads(raw_data)
-    except (json.JSONDecodeError, TypeError) as error:
-        print(f"Skipping {ticker}: invalid JSON ({error})")
-        return None
-
-    if not isinstance(info, dict):
-        print(f"Skipping {ticker}: JSON data is not an object")
-        return None
-
-    return (
-        info.get("symbol") or ticker,
-        info.get("longName"),
-        info.get("fullExchangeName"),
-        info.get("currency"),
-        info.get("sector"),
-        info.get("industry"),
-    )
-
-
-def upsert_ticker(conn: sqlite3.Connection, values: TickerValues) -> None:
-    """Insert or update one ticker record."""
-    conn.execute(
-        """
-        INSERT INTO tickers (
-            symbol,
-            company_name,
-            exchange,
-            currency,
-            sector,
-            industry
-        )
-        VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(symbol) DO UPDATE SET
-            company_name = excluded.company_name,
-            exchange = excluded.exchange,
-            currency = excluded.currency,
-            sector = excluded.sector,
-            industry = excluded.industry
-        """,
-        values,
-    )
-
-
-def ingest_ticker_info(db_path: str = "stock_data.db") -> int:
-    """Process raw ticker records and return the number of valid records."""
     conn = connect_database(db_path)
-    ingested = 0
+    try:
+        return pd.read_sql_query(query, conn, params=(ticker,))
+    except Exception as e:
+        raise RuntimeError(f"Error querying ticker info for {ticker!r}: {e}") from e
 
+def add_ticker(ticker: str, db_path: str = "stock_data.db") -> None:
+    """Add or update a ticker using the latest stored company details."""
+    ticker_info = query_ticker_info(ticker, db_path)
+    if ticker_info.empty:
+        raise LookupError(f"No stored information found for ticker {ticker!r}")
+
+    row = ticker_info.iloc[0]
+    symbol = row["symbol"]
+    values = (
+        ticker if pd.isna(symbol) else symbol,
+        *(
+            None if pd.isna(row[column]) else row[column]
+            for column in ("longName", "fullExchangeName", "currency", "sector", "industry")
+        ),
+    )
+
+    conn = connect_database(db_path)
     try:
         create_tickers_table(conn)
-        rows = get_raw_ticker_rows(conn)
-
-        for ticker, raw_data in rows:
-            values = parse_ticker_info(ticker, raw_data)
-            if values is not None:
-                upsert_ticker(conn, values)
-                ingested += 1
-
+        conn.execute(
+            """
+            INSERT INTO tickers (
+                symbol, company_name, exchange, currency, sector, industry
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(symbol) DO UPDATE SET
+                company_name = excluded.company_name,
+                exchange = excluded.exchange,
+                currency = excluded.currency,
+                sector = excluded.sector,
+                industry = excluded.industry
+            """,
+            values,
+        )
         conn.commit()
+    except Exception as e:
+        raise RuntimeError(f"Error adding/updating ticker {ticker!r}: {e}") from e
     finally:
         conn.close()
 
-    return ingested
+def csv_to_dataframe(csv_file: str = "nyse.csv") -> pd.DataFrame:
+    """
+    Read a CSV file into a pandas DataFrame.
+    Assumes the first row contains headers.
+    """
+    return pd.read_csv(csv_file, header=0)
 
+
+def add_tickers_from_csv(
+    csv_file: str = "nyse-listed.csv",
+    db_path: str = "stock_data.db",
+) -> int:
+    """Add every nonblank ticker in the CSV and return the number processed."""
+    tickers = csv_to_dataframe(csv_file)
+    if "Ticker" not in tickers.columns:
+        raise ValueError(f"{csv_file!r} must contain a 'Ticker' column")
+
+    processed = 0
+    for value in tickers["Ticker"].dropna():
+        ticker = str(value).strip()
+        if ticker:
+            add_ticker(ticker, db_path)
+            processed += 1
+            print(f"Added/updated ticker: {ticker}")
+
+    return processed
+
+add_tickers_from_csv()
 
 

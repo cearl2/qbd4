@@ -1,0 +1,11 @@
+manually ran the code below to delete uselss data
+
+Execution finished without errors.
+Result: query executed successfully. Took 1ms, 494 rows affected
+At line 1:
+DELETE FROM tickers
+WHERE company_name IS NULL
+  AND exchange IS NULL
+  AND currency IS NULL
+  AND sector IS NULL
+  AND industry IS NULL;
