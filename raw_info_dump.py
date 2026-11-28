@@ -115,8 +115,8 @@ def read_dump(csv_file):
     return df
 
 def next(csv_file):
-    increment = 500
-    counter = 0
+    increment = 1000
+    counter =  0
     user = "y"
     while user == "y":
         user = input("y to continue or n to stop: ")
@@ -134,5 +134,6 @@ next("nasdaq-listed-symbols.csv")
 
 #data = csv_to_dataframe("nasdaq-listed-symbols.csv")
 #print(data['Ticker'])
+#save_ticker_info("NAAS")
 
 
