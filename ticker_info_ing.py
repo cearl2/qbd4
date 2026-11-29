@@ -119,6 +119,6 @@ def add_tickers_from_csv(
 
     return processed
 
-add_tickers_from_csv()
+#add_tickers_from_csv()
 
 
