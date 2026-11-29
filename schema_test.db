@@ -1,0 +1,43 @@
+BEGIN TRANSACTION;
+CREATE TABLE IF NOT EXISTS "stock_corporate_actions" (
+	"id"	INTEGER,
+	"ticker"	TEXT NOT NULL,
+	"date"	TEXT NOT NULL,
+	"action_type"	TEXT NOT NULL CHECK("action_type" IN ('DIVIDEND', 'SPLIT')),
+	"value"	REAL NOT NULL,
+	"pulled_at"	TEXT NOT NULL,
+	PRIMARY KEY("id" AUTOINCREMENT),
+	UNIQUE("ticker","date","action_type")
+);
+CREATE TABLE IF NOT EXISTS "stock_ohlcv_raw" (
+	"id"	INTEGER,
+	"ticker"	TEXT NOT NULL,
+	"date"	TEXT NOT NULL,
+	"open"	INTEGER NOT NULL,
+	"high"	INTEGER NOT NULL,
+	"low"	INTEGER NOT NULL,
+	"close"	INTEGER NOT NULL,
+	"adj_close"	INTEGER,
+	"volume"	INTEGER NOT NULL,
+	"pulled_at"	TEXT NOT NULL,
+	PRIMARY KEY("id" AUTOINCREMENT),
+	UNIQUE("ticker","date")
+);
+CREATE TABLE IF NOT EXISTS "ticker_info_raw" (
+	"id"	INTEGER,
+	"timestamp"	TEXT NOT NULL,
+	"ticker"	TEXT NOT NULL,
+	"raw_data"	TEXT NOT NULL,
+	PRIMARY KEY("id" AUTOINCREMENT)
+);
+CREATE TABLE IF NOT EXISTS "tickers" (
+	"ticker_id"	INTEGER,
+	"symbol"	TEXT NOT NULL UNIQUE,
+	"company_name"	TEXT,
+	"exchange"	TEXT,
+	"currency"	TEXT,
+	"sector"	TEXT,
+	"industry"	TEXT,
+	PRIMARY KEY("ticker_id" AUTOINCREMENT)
+);
+COMMIT;
