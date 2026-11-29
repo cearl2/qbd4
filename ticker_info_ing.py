@@ -8,7 +8,7 @@ import pandas as pd
 
 
 
-def connect_database(db_path: str = "stock_data.db") -> sqlite3.Connection:
+def connect_database(db_path: str = "test.db") -> sqlite3.Connection:
     """Open the database and enable foreign-key constraints."""
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON")
@@ -52,7 +52,7 @@ def query_ticker_info(ticker: str, db_path: str = "stock_data.db") -> pd.DataFra
     except Exception as e:
         raise RuntimeError(f"Error querying ticker info for {ticker!r}: {e}") from e
 
-def add_ticker(ticker: str, db_path: str = "stock_data.db") -> None:
+def add_ticker(ticker: str, db_path: str = "test.db") -> None:
     """Add or update a ticker using the latest stored company details."""
     ticker_info = query_ticker_info(ticker, db_path)
     if ticker_info.empty:
@@ -92,7 +92,7 @@ def add_ticker(ticker: str, db_path: str = "stock_data.db") -> None:
     finally:
         conn.close()
 
-def csv_to_dataframe(csv_file: str = "nyse.csv") -> pd.DataFrame:
+def csv_to_dataframe(csv_file: str = "test.csv") -> pd.DataFrame:
     """
     Read a CSV file into a pandas DataFrame.
     Assumes the first row contains headers.
@@ -101,8 +101,8 @@ def csv_to_dataframe(csv_file: str = "nyse.csv") -> pd.DataFrame:
 
 
 def add_tickers_from_csv(
-    csv_file: str = "nasdaq-listed-symbols.csv",
-    db_path: str = "stock_data.db",
+    csv_file: str = "test.csv",
+    db_path: str = "test.db",
 ) -> int:
     """Add every nonblank ticker in the CSV and return the number processed."""
     tickers = csv_to_dataframe(csv_file)
@@ -119,6 +119,6 @@ def add_tickers_from_csv(
 
     return processed
 
-#add_tickers_from_csv()
+add_tickers_from_csv()
 
 
