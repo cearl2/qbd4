@@ -287,7 +287,7 @@ if __name__ == "__main__":
                         #stock_start_id=8604,
                         #stock_start_id=8700,
                         #stock_start_id=9041,
-                        stock_start_id=9090,
-                        stock_end_id=9200,
+                        stock_start_id=870,
+                        stock_end_id=875,
                         period="10y"
                         )
