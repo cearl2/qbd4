@@ -1,3 +1,5 @@
 .venv
 stock_data.db
 raw_info_dump.py
+backup.db
+
