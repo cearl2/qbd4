@@ -254,7 +254,7 @@ def update_stock_data(
 
     for ticker_id, symbol in tickers:
 
-        print(f"Updating {symbol}")
+        print(f"Updating {symbol} and ID{ticker_id}")
         data = get_stock_data(symbol, period, interval)
         dump_yfinance_history(
             data,
@@ -271,7 +271,23 @@ def update_stock_data(
 if __name__ == "__main__":
 #    create_tables()
     update_stock_data(connection=sqlite3.connect(DEFAULT_DB_PATH),
-                        stock_start_id=0,
-                        stock_end_id=1,
-                        period="1y"
+                        #stock_start_id=872,
+                        #stock_start_id=6392,
+                        #stock_start_id=6820,
+                        #stock_start_id=6964,
+                        #stock_start_id=7155,
+                        #stock_start_id=7171,
+                        #stock_start_id=7291,
+                        #stock_start_id=7374,
+                        #stock_start_id=7990,
+                        #stock_start_id=8318,
+                        #stock_start_id=8326,
+                        #stock_start_id=8501,
+                        #stock_start_id=8503,
+                        #stock_start_id=8604,
+                        #stock_start_id=8700,
+                        #stock_start_id=9041,
+                        stock_start_id=9090,
+                        stock_end_id=9200,
+                        period="10y"
                         )
