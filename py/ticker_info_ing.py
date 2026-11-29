@@ -5,6 +5,12 @@ Ingest raw ticker information from ticker_info_raw into the tickers table.
 import json
 import sqlite3
 import pandas as pd
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+data_path = PROJECT_ROOT / "excel" / "data.csv"
+test_path = PROJECT_ROOT / "excel" / "test.csv"
+
 
 
 
@@ -92,7 +98,7 @@ def add_ticker(ticker: str, db_path: str = "test.db") -> None:
     finally:
         conn.close()
 
-def csv_to_dataframe(csv_file: str = "test.csv") -> pd.DataFrame:
+def csv_to_dataframe(csv_file: str = test_path) -> pd.DataFrame:
     """
     Read a CSV file into a pandas DataFrame.
     Assumes the first row contains headers.
@@ -101,8 +107,8 @@ def csv_to_dataframe(csv_file: str = "test.csv") -> pd.DataFrame:
 
 
 def add_tickers_from_csv(
-    csv_file: str = "test.csv",
-    db_path: str = "test.db",
+    csv_file: str = test_path,
+    db_path: str = str(test.db),
 ) -> int:
     """Add every nonblank ticker in the CSV and return the number processed."""
     tickers = csv_to_dataframe(csv_file)
