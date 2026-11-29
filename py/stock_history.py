@@ -8,7 +8,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "test.db"
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "stock_data.db"
 PRICE_SCALE = 10_000
 
 
@@ -269,7 +269,7 @@ def update_stock_data(
         ingest_stock_data(symbol, data, connection)
 
 if __name__ == "__main__":
-
+#    create_tables()
     update_stock_data(connection=sqlite3.connect(DEFAULT_DB_PATH),
                         stock_start_id=0,
                         stock_end_id=1,
