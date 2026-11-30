@@ -32,7 +32,10 @@ def _scaled_price(value, field_name: str, optional: bool = False) -> int | None:
         raise ValueError(f"{field_name} must be a numeric price") from error
 
     if not price.is_finite():
-        if optional:
+        if price == "False":
+            print("false found")
+            return None
+        elif optional:
             return None
         raise ValueError(f"{field_name} must be a finite price")
 
@@ -85,6 +88,7 @@ def create_stock_corporate_actions_table(
             UNIQUE (ticker, date, action_type)
         )
     """)
+
 
 def create_yfinance_data_dump_table(connection: sqlite3.Connection) -> None:
     connection.execute("""
@@ -167,17 +171,20 @@ def ingest_stock_data(
         if not volume.is_finite() or volume < 0 or volume != volume.to_integral_value():
             raise ValueError(f"Invalid volume for {ticker} on {date_text}")
 
-        ohlcv_rows.append((
-            ticker,
-            date_text,
-            _scaled_price(row["Open"], "Open"),
-            _scaled_price(row["High"], "High"),
-            _scaled_price(row["Low"], "Low"),
-            _scaled_price(row["Close"], "Close"),
-            _scaled_price(row.get("Adj Close"), "Adj Close", optional=True),
-            int(volume),
-            pulled_at,
-        ))
+        try:
+            ohlcv_rows.append((
+                ticker,
+                date_text,
+                _scaled_price(row["Open"], "Open"),
+                _scaled_price(row["High"], "High"),
+                _scaled_price(row["Low"], "Low"),
+                _scaled_price(row["Close"], "Close"),
+                _scaled_price(row.get("Adj Close"), "Adj Close", optional=True),
+                int(volume),
+                pulled_at,
+            ))
+        except:
+            pass
 
         for column, action_type in (
                 ("Dividends", "DIVIDEND"),
@@ -268,26 +275,25 @@ def update_stock_data(
         )
         ingest_stock_data(symbol, data, connection)
 
+
+
+
+#a = (get_stock_data("EMBJ",period=""))
+#print(a.isna())
+
+
+
+
+          
+
+
 if __name__ == "__main__":
-#    create_tables()
+    create_tables()
     update_stock_data(connection=sqlite3.connect(DEFAULT_DB_PATH),
-                        #stock_start_id=872,
-                        #stock_start_id=6392,
-                        #stock_start_id=6820,
-                        #stock_start_id=6964,
-                        #stock_start_id=7155,
-                        #stock_start_id=7171,
-                        #stock_start_id=7291,
-                        #stock_start_id=7374,
-                        #stock_start_id=7990,
-                        #stock_start_id=8318,
-                        #stock_start_id=8326,
-                        #stock_start_id=8501,
-                        #stock_start_id=8503,
-                        #stock_start_id=8604,
-                        #stock_start_id=8700,
-                        #stock_start_id=9041,
                         stock_start_id=0,
-                        stock_end_id=875,
-                        period="2d"
+                        stock_end_id=9102,
+                        period="3d"
                         )
+
+
+

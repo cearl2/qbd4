@@ -7,14 +7,14 @@ import sqlite3
 import pandas as pd
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-data_path = PROJECT_ROOT / "excel" / "data.csv"
-test_path = PROJECT_ROOT / "excel" / "test.csv"
+DATA_PATH = Path(__file__).resolve().parent.parent / "test.db"
+DEFAULT_CSV_PATH = Path(__file__).resolve().parent.parent / "excel" / "test.csv"
 
 
 
 
-def connect_database(db_path: str = "test.db") -> sqlite3.Connection:
+
+def connect_database(db_path: str = str(DATA_PATH)) -> sqlite3.Connection:
     """Open the database and enable foreign-key constraints."""
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON")
@@ -36,7 +36,7 @@ def create_tickers_table(conn: sqlite3.Connection) -> None:
         """
     )
 
-def query_ticker_info(ticker: str, db_path: str = "stock_data.db") -> pd.DataFrame:
+def query_ticker_info(ticker: str, db_path: str = str(DATA_PATH)) -> pd.DataFrame:
     """Return the latest selected company details for a ticker as a DataFrame."""
     query = """
         SELECT
@@ -98,7 +98,7 @@ def add_ticker(ticker: str, db_path: str = "test.db") -> None:
     finally:
         conn.close()
 
-def csv_to_dataframe(csv_file: str = test_path) -> pd.DataFrame:
+def csv_to_dataframe(csv_file: str = str(DEFAULT_CSV_PATH)) -> pd.DataFrame:
     """
     Read a CSV file into a pandas DataFrame.
     Assumes the first row contains headers.
@@ -107,8 +107,8 @@ def csv_to_dataframe(csv_file: str = test_path) -> pd.DataFrame:
 
 
 def add_tickers_from_csv(
-    csv_file: str = test_path,
-    db_path: str = str(test.db),
+    csv_file: str = str(DEFAULT_CSV_PATH),
+    db_path: str= str(DATA_PATH),
 ) -> int:
     """Add every nonblank ticker in the CSV and return the number processed."""
     tickers = csv_to_dataframe(csv_file)
@@ -125,6 +125,7 @@ def add_tickers_from_csv(
 
     return processed
 
-add_tickers_from_csv()
+#add_tickers_from_csv()
+print(query_ticker_info('AAPL'))
 
 
