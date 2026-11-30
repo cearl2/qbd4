@@ -17,6 +17,6 @@ except sqlite3.Error as e:
     print(f"Database backup failed: {e}")
 if backup_path.is_file():
     print(timestamp)
-    print("fin")
+    print("finished")
 else:
     print("error")
