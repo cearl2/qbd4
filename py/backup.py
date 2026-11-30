@@ -8,7 +8,7 @@ backup_path = Path("./backups") / f"backups_stock_data_{timestamp}.db"
 backup_path.parent.mkdir(parents=True, exist_ok=True)
 
 
-def backup()
+def backup():
     try:
         with sqlite3.connect(source_path) as conn:
             with sqlite3.connect(backup_path) as backup_conn:
