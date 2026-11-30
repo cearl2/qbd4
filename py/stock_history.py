@@ -8,7 +8,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "stock_data.db"
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "test.db"
 PRICE_SCALE = 10_000
 
 
@@ -287,7 +287,7 @@ if __name__ == "__main__":
                         #stock_start_id=8604,
                         #stock_start_id=8700,
                         #stock_start_id=9041,
-                        stock_start_id=870,
+                        stock_start_id=0,
                         stock_end_id=875,
-                        period="10y"
+                        period="2d"
                         )
